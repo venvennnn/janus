@@ -1,0 +1,199 @@
+{
+  "note": "Column text transcribed from german.doc. Applied only when the uploaded file hash equals samples/german_credit/german_credit.csv.",
+  "positive_column": "class",
+  "positive_value": "1",
+  "positive_label": "good credit",
+  "columns": {
+    "checking_status": {
+      "description": "Status of existing checking account",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "low",
+      "decoded": {
+        "A11": "checking account < 0 DM",
+        "A12": "checking account 0 <= ... < 200 DM",
+        "A13": "checking account >= 200 DM, or salary assignments for at least 1 year",
+        "A14": "no checking account"
+      }
+    },
+    "duration": {
+      "description": "Duration in months",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "medium"
+    },
+    "credit_history": {
+      "description": "Credit history",
+      "role": "immutable",
+      "decoded": {
+        "A30": "no credits taken, or all credits paid back duly",
+        "A31": "all credits at this bank paid back duly",
+        "A32": "existing credits paid back duly till now",
+        "A33": "delay in paying off in the past",
+        "A34": "critical account, or other credits existing (not at this bank)"
+      }
+    },
+    "purpose": {
+      "description": "Purpose of the credit",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "low",
+      "decoded": {
+        "A40": "car (new)",
+        "A41": "car (used)",
+        "A42": "furniture/equipment",
+        "A43": "radio/television",
+        "A44": "domestic appliances",
+        "A45": "repairs",
+        "A46": "education",
+        "A48": "retraining",
+        "A49": "business",
+        "A410": "others"
+      }
+    },
+    "credit_amount": {
+      "description": "Credit amount",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "high"
+    },
+    "savings_status": {
+      "description": "Savings account/bonds",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "low",
+      "decoded": {
+        "A61": "savings < 100 DM",
+        "A62": "savings 100 <= ... < 500 DM",
+        "A63": "savings 500 <= ... < 1000 DM",
+        "A64": "savings >= 1000 DM",
+        "A65": "unknown / no savings account"
+      }
+    },
+    "employment": {
+      "description": "Present employment since",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "high",
+      "decoded": {
+        "A71": "unemployed",
+        "A72": "employed < 1 year",
+        "A73": "employed 1 <= ... < 4 years",
+        "A74": "employed 4 <= ... < 7 years",
+        "A75": "employed >= 7 years"
+      }
+    },
+    "installment_commitment": {
+      "description": "Installment rate in percentage of disposable income",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "medium"
+    },
+    "personal_status_sex": {
+      "description": "Personal status and sex",
+      "role": "protected",
+      "decoded": {
+        "A91": "male, divorced/separated",
+        "A92": "female, divorced/separated/married",
+        "A93": "male, single",
+        "A94": "male, married/widowed",
+        "A95": "female, single"
+      }
+    },
+    "other_parties": {
+      "description": "Other debtors / guarantors",
+      "role": "immutable",
+      "decoded": {
+        "A101": "none",
+        "A102": "co-applicant",
+        "A103": "guarantor"
+      }
+    },
+    "residence_since": {
+      "description": "Present residence since",
+      "role": "immutable"
+    },
+    "property_magnitude": {
+      "description": "Property",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "high",
+      "decoded": {
+        "A121": "real estate",
+        "A122": "building society savings agreement / life insurance",
+        "A123": "car or other, not in savings",
+        "A124": "unknown / no property"
+      }
+    },
+    "age": {
+      "description": "Age in years",
+      "role": "protected"
+    },
+    "other_payment_plans": {
+      "description": "Other installment plans",
+      "role": "immutable",
+      "decoded": {
+        "A141": "bank",
+        "A142": "stores",
+        "A143": "none"
+      }
+    },
+    "housing": {
+      "description": "Housing",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "high",
+      "decoded": {
+        "A151": "rent",
+        "A152": "own",
+        "A153": "for free"
+      }
+    },
+    "existing_credits": {
+      "description": "Number of existing credits at this bank",
+      "role": "immutable"
+    },
+    "job": {
+      "description": "Job",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "high",
+      "decoded": {
+        "A171": "unemployed/unskilled, non-resident",
+        "A172": "unskilled, resident",
+        "A173": "skilled employee / official",
+        "A174": "management / self-employed / highly qualified employee / officer"
+      }
+    },
+    "num_dependents": {
+      "description": "Number of people being liable to provide maintenance for",
+      "role": "immutable"
+    },
+    "own_telephone": {
+      "description": "Telephone",
+      "role": "actionable",
+      "direction": "either",
+      "cost": "low",
+      "decoded": {
+        "A191": "none",
+        "A192": "yes, registered under the customer's name"
+      }
+    },
+    "foreign_worker": {
+      "description": "Foreign worker",
+      "role": "protected",
+      "decoded": {
+        "A201": "yes",
+        "A202": "no"
+      }
+    },
+    "class": {
+      "description": "Credit classification. 1 = good, 2 = bad.",
+      "role": "target",
+      "decoded": {
+        "1": "good",
+        "2": "bad"
+      }
+    }
+  }
+}

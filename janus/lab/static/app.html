@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Janus — Crash-test your own data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/app"><i></i> Janus</a>
+    <p class="quiet mono" id="meta-line"></p>
+  </header>
+  <nav class="steps" id="steps"></nav>
+  <main>
+    <section class="panel on" data-step="1">
+      <p class="mono quiet">Step 1</p>
+      <h1>Upload a decision table</h1>
+      <p class="lead">CSV only. Janus reads the file for this run, then drops likely personal data before any description is drafted.</p>
+      <div class="drop" id="drop">
+        <p>Drop a .csv or .csv.gz here</p>
+        <div class="row">
+          <label class="btn">Choose a file<input id="file" type="file" accept=".csv,.gz,text/csv" hidden></label>
+          <button class="ghost" type="button" id="try-sample" data-testid="try-sample">Try with sample data</button>
+        </div>
+      </div>
+      <p class="error" id="upload-error"></p>
+      <div id="upload-skeleton" class="skeleton" hidden>
+        <span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="panel" data-step="2">
+      <p class="mono quiet">Step 2 · Profile</p>
+      <h1>What is in the file</h1>
+      <div class="stats">
+        <div><b data-testid="row-count" id="row-count">—</b><span>rows</span></div>
+        <div><b data-testid="col-count" id="col-count">—</b><span>columns</span></div>
+      </div>
+      <p class="note" id="sample-note"></p>
+      <div id="dropped"></div>
+      <div class="table-wrap" id="profile-table"></div>
+      <p class="quiet" id="preview-caption"></p>
+      <div class="table-wrap" id="preview"></div>
+      <p class="error" id="parse-errors"></p>
+      <footer class="actions">
+        <button class="btn" type="button" id="to-schema" data-testid="to-schema">Describe columns</button>
+        <button class="ghost" type="button" data-delete>Delete now</button>
+      </footer>
+    </section>
+
+    <section class="panel" data-step="3">
+      <p class="mono quiet">Step 3 · Columns</p>
+      <h1>Confirm what each column means</h1>
+      <p class="lead">The draft is a guess until you confirm it. The engine uses the confirmed table, not the draft.</p>
+      <div class="row">
+        <button class="ghost" type="button" id="bulk-accept">Bulk accept</button>
+        <button class="ghost" type="button" id="reset-draft">Reset</button>
+      </div>
+      <div id="schema-skeleton" class="skeleton" hidden><span></span><span></span><span></span></div>
+      <div class="table-wrap" id="schema" data-testid="schema-table"></div>
+      <footer class="actions">
+        <button class="btn" type="button" id="confirm-columns" data-testid="confirm-columns">Confirm columns</button>
+        <button class="ghost" type="button" data-delete>Delete now</button>
+      </footer>
+    </section>
+
+    <section class="panel" data-step="4">
+      <p class="mono quiet">Step 4 · Target and model</p>
+      <h1>What counts as a yes</h1>
+      <p class="lead">v1 tests a binary target. Pick the positive outcome, then how Janus should get decisions.</p>
+      <div class="row">
+        <label>Target<br><select id="target" data-testid="target"></select></label>
+        <label>Positive class<br><select id="positive" data-testid="positive"></select></label>
+        <label id="binarise-wrap" hidden>Threshold<br><input id="binarise" type="number" step="any"></label>
+      </div>
+      <p class="note" id="target-note"></p>
+      <div class="choices" id="choices"></div>
+      <div id="model-extra"></div>
+      <p class="error" id="model-error"></p>
+      <footer class="actions">
+        <button class="btn" type="button" id="confirm-model" data-testid="confirm-model">Use this model</button>
+      </footer>
+    </section>
+
+    <section class="panel" data-step="5">
+      <p class="mono quiet">Step 5 · Hypotheses</p>
+      <h1>What should be tested</h1>
+      <p class="lead">The baseline battery still runs if you turn the extra hypotheses off.</p>
+      <div id="hypothesis-skeleton" class="skeleton" hidden><span></span><span></span><span></span></div>
+      <div id="hypotheses" data-testid="hypotheses"></div>
+      <footer class="actions">
+        <button class="ghost" type="button" id="add-hyp">Add a hypothesis</button>
+        <button class="btn" type="button" id="run" data-testid="run">Run crash test</button>
+      </footer>
+    </section>
+
+    <section class="panel" data-step="6">
+      <p class="mono quiet">Step 6 · Run</p>
+      <h1>Testing the decisions</h1>
+      <p class="quiet" id="eta"></p>
+      <div id="progress"></div>
+      <footer class="actions">
+        <button class="ghost" type="button" id="cancel">Cancel</button>
+      </footer>
+    </section>
+
+    <section class="panel" data-step="7">
+      <p class="mono quiet">Step 7 · Report</p>
+      <h1>What the engine found</h1>
+      <div class="cards" id="verdicts" data-testid="verdict-cards"></div>
+      <div id="sections"></div>
+      <h2>Hypotheses</h2>
+      <div class="table-wrap" id="hyp-table"></div>
+      <h2>Limitations</h2>
+      <ul id="limits"></ul>
+      <footer class="actions">
+        <a class="btn" data-testid="download-html" id="dl-html" href="#">HTML</a>
+        <a class="ghost" data-testid="download-pdf" id="dl-pdf" href="#">PDF</a>
+        <a class="ghost" data-testid="download-json" id="dl-json" href="#">results.json</a>
+        <a class="ghost" data-testid="download-repro" id="dl-repro" href="#">Repro pack</a>
+        <button class="ghost" type="button" id="save-run">Save run</button>
+        <button class="ghost" type="button" data-delete>Delete now</button>
+      </footer>
+    </section>
+  </main>
+  <script src="/app/app.js"></script>
+</body>
+</html>
