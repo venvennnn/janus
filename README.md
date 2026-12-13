@@ -135,6 +135,61 @@ python -m pytest
 
 `run_audit` writes `results/audit.json` and `docs/data/findings.js`. The demo reads the latter.
 
+## Crash-test your own data
+
+Open `http://127.0.0.1:8000/app` after the server above is running. The stepper uploads a CSV, profiles it, asks you to confirm column roles, trains or connects a model, and runs a seeded battery. Every number on the report comes from that run.
+
+```bash
+python -m pip install -e ".[dev,serve]"
+python scripts/fetch_german_credit.py
+uvicorn janus.server:app --host 127.0.0.1 --port 8000
+```
+
+`Try with sample data` loads UCI Statlog German Credit (`samples/german_credit/`, CC BY 4.0). It has no production model, so the sample path trains a Janus reference model.
+
+### Environment
+
+| Variable | Role |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Optional. Schema, planner, critic, recipe, and reporter agents. Unset, the lab uses name-and-type heuristics and the baseline battery. |
+| `ANTHROPIC_MODEL` | Optional. Defaults to `claude-sonnet-4-5`. |
+| `JANUS_SERVE_DOCS` | Set to `1` to also serve the recorded paper site from the same process. |
+
+The lab keeps uploads in a private temp directory and deletes them after 24 hours unless you save the run. There is a Delete now button. Auth headers for an API model stay in process memory and are never written down. Raw rows are not sent to the model provider: agents see column names, types, aggregates, and at most five anonymised example values.
+
+### How Janus gets a decision
+
+- **A.** The CSV already has scores or decisions. Pick that column. Gameability and invariance do not run. The report says they need a callable model.
+- **B.** Upload ONNX (`.onnx`) or a scikit-learn model saved with skops (`.skops`). Pickle and joblib are rejected. Input columns are checked against the confirmed schema.
+- **C.** An HTTPS JSON endpoint. Private addresses and localhost are blocked. There is a timeout, a rate limit, and a default budget of 20,000 calls. The auth header is not stored.
+- **D.** Janus trains a gradient-boosted model and a logistic regression on a stratified seeded split, reports out-of-sample AUC, and you pick one. It is labelled `Janus reference model, not your production model` everywhere.
+
+The default decision threshold matches the observed positive-class rate. You can edit it.
+
+### What each test can and cannot do
+
+| Family | Needs a callable model | Limit |
+| --- | --- | --- |
+| Gameability | Yes | Up to 300 seeded rejections. Changes stay on actionable columns, inside the confirmed range, and inside the observed joint categories. |
+| Invariance | Yes | Swaps one protected or proxy column at a time. |
+| Group fairness | No, if the file has decisions | Groups under 30 rows are flagged and not ranked. Disparate impact below 0.8 fails. |
+| Calibration | Scores | Reliability, ECE, and Brier. Skipped when the file has decisions but no scores. |
+| Proxy detection | No | Cross-validated AUC and mutual information from the other non-protected columns. |
+| Data checks | No | Missingness by group, a feature with AUC above 0.98 against the target, class imbalance, tiny groups. |
+
+CSV only, including `.csv.gz`. Cap is 50 MB and 500,000 rows. Above 200,000 rows the engine samples with the run seed and says so. Binary targets only; a multiclass or continuous target can be binarised, otherwise the run stops. Intervals are 1,000 stratified bootstrap resamples. Hypothesis p-values are Benjamini–Hochberg adjusted across the run.
+
+### Reproduce a run
+
+A finished report downloads a pack with `config.json`, `seed.txt`, `engine_version.txt`, `input_hash.txt`, and `HOW_TO_RERUN.txt`. The run id is the hash of the engine version, the seed, the file hash, and the confirmed-config hash. The same file and the same confirmed config produce byte-identical `results.json`.
+
+```bash
+python scripts/write_results_sample.py
+python -m pytest
+```
+
+`write_results_sample.py` rewrites `RESULTS_SAMPLE.md` and `samples/german_credit/results.json` from a fresh engine run. Do not type those figures by hand.
+
 ## Architecture
 
 ```
