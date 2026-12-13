@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from janus import __version__
+from janus.lab.api import router as lab_router
 from janus.ingest import (
     IngestError,
     apply_mapping,
@@ -62,6 +63,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 STORE = build_store()
+app.include_router(lab_router)
 
 
 @app.middleware("http")
